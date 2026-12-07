@@ -1,3 +1,8 @@
+import { ExternalUrlObject } from "./ExternalUrlObject";
+import { ImageObject } from "./ImageObject";
+import { ResumePointObject } from "./ResumePointObject";
+import { ChapterRestrictionObject } from "./ChapterRestrictionObject";
+
 export type ChapterBase = {
   audio_preview_url: string;
   available_markets: string[];
@@ -6,17 +11,17 @@ export type ChapterBase = {
   html_description: string;
   duration_ms: number;
   explicit: boolean;
-  external_urls: ;
+  external_urls: (ExternalUrlObject);
   href: string;
   id: string;
-  images: [];
+  images: ImageObject[];
   is_playable: boolean;
   languages: string[];
   name: string;
   release_date: string;
   release_date_precision: string;
-  resume_point: ;
+  resume_point: (ResumePointObject);
   type: string;
   uri: string;
-  restrictions: ;
+  restrictions: (ChapterRestrictionObject);
 };

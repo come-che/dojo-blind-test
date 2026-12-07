@@ -1,3 +1,12 @@
+import { Loudness } from "./Loudness";
+import { Tempo } from "./Tempo";
+import { TimeSignature } from "./TimeSignature";
+import { Key } from "./Key";
+import { Mode } from "./Mode";
+import { TimeIntervalObject } from "./TimeIntervalObject";
+import { SectionObject } from "./SectionObject";
+import { SegmentObject } from "./SegmentObject";
+
 export type AudioAnalysisObject = {
   meta: {
   analyzer_version: string;
@@ -18,14 +27,14 @@ export type AudioAnalysisObject = {
   analysis_channels: number;
   end_of_fade_in: number;
   start_of_fade_out: number;
-  loudness: ;
-  tempo: ;
+  loudness: Loudness;
+  tempo: Tempo;
   tempo_confidence: number;
-  time_signature: ;
+  time_signature: TimeSignature;
   time_signature_confidence: number;
-  key: ;
+  key: Key;
   key_confidence: number;
-  mode: ;
+  mode: Mode;
   mode_confidence: number;
   codestring: string;
   code_version: number;
@@ -36,9 +45,9 @@ export type AudioAnalysisObject = {
   rhythmstring: string;
   rhythm_version: number;
 };
-  bars: [];
-  beats: [];
-  sections: [];
-  segments: [];
-  tatums: [];
+  bars: TimeIntervalObject[];
+  beats: TimeIntervalObject[];
+  sections: SectionObject[];
+  segments: SegmentObject[];
+  tatums: TimeIntervalObject[];
 };

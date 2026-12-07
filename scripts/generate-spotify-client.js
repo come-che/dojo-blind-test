@@ -27,11 +27,29 @@ async function generateType(typeName, typeSchema) {
 function getGeneratedCode(typeName, typeSchema) {
   const generatedType = getGeneratedType(typeSchema);
 
-  return `export type ${typeName} = ${generatedType};`;
+  const texte = JSON.stringify(typeSchema);
+  const noms = [...new Set(
+    [...texte.matchAll(/#\/components\/schemas\/([A-Za-z0-9_]+)/g)].map((m) => m[1])
+  )].filter((nom) => nom !== typeName);
+
+  const imports = noms
+    .map((nom) => `import { ${nom} } from "./${nom}";`)
+    .join("\n");
+
+  return `${imports}\n\nexport type ${typeName} = ${generatedType};`;
 }
 
 function getGeneratedType(typeSchema) {
-  switch (typeSchema.type) {
+  if (typeSchema.$ref) {
+    return typeSchema.$ref.split("/").pop();
+  }
+  if (typeSchema.allOf) {
+    return "(" + typeSchema.allOf.map(getGeneratedType).join(" & ") + ")";
+  }
+  if (typeSchema.oneOf) {
+    return "(" + typeSchema.oneOf.map(getGeneratedType).join(" | ") + ")";
+  }
+  switch (typeSchema.type) {      
     case "number":
     case "integer":
       return "number";
