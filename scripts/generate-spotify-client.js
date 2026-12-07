@@ -8,24 +8,20 @@ const targetDirectory = "src/lib/spotify/model";
 
 async function generateSpotifyClient() {
   console.log("\nLaunched generate-spotify-client script");
-  console.log('Generating Spotify client from OpenApi spec file...\n')
-  await mkdir(targetDirectory, { recursive: true }); // Generate target directory
+  console.log("Generating Spotify client from OpenApi spec file...\n");
+  await mkdir(targetDirectory, { recursive: true });
 
   const schemas = openapi.components.schemas;
-  const typesToGenerate = Object.keys(schemas);
 
-  for (const typeName of typesToGenerate) {
-    const typeSchema = schemas[typeName];
-    generateType(typeName, typeSchema);
+  for (const typeName of Object.keys(schemas)) {
+    await generateType(typeName, schemas[typeName]);
   }
 }
 
-function generateType(typeName, typeSchema) {  
+async function generateType(typeName, typeSchema) {
   console.log(`Generating type ${typeName}...`);
-
   const generatedCode = getGeneratedCode(typeName, typeSchema);
-
-  writeFile(`${targetDirectory}/${typeName}.ts`, generatedCode);
+  await writeFile(`${targetDirectory}/${typeName}.ts`, generatedCode);
 }
 
 function getGeneratedCode(typeName, typeSchema) {
@@ -35,16 +31,23 @@ function getGeneratedCode(typeName, typeSchema) {
 }
 
 function getGeneratedType(typeSchema) {
-  const schemaType = typeSchema.type;
-
-  // TO DO: Generate typescript code from schema
-  switch (schemaType) {
+  switch (typeSchema.type) {
     case "number":
     case "integer":
+      return "number";
     case "string":
+      return "string";
     case "boolean":
+      return "boolean";
+    case "object": {
+      if (!typeSchema.properties) return "{}";
+      const fields = Object.entries(typeSchema.properties).map(
+        ([name, propSchema]) => `  ${name}: ${getGeneratedType(propSchema)};`
+      );
+      return `{\n${fields.join("\n")}\n}`;
+    }
     case "array":
-    case "object":
+      return getGeneratedType(typeSchema.items) + "[]";
     default:
       return "";
   }
